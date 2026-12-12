@@ -38,4 +38,4 @@ Commit messages are short, lowercase, imperative summaries (`split manifest stor
 
 ## Deploy
 
-`pnpm run deploy` (not `pnpm deploy`, a built-in pnpm command) builds and pushes `dist` to the `gh-pages` branch, publishing to production. Run it only when the user asks.
+`pnpm run deploy` (not `pnpm deploy`, a built-in pnpm command) checks that `src/data/d2ai-module` matches upstream, builds `dist`, and pushes it to `gh-pages`. Run it only when the user asks; pass `--allow-outdated-data` (or `ALLOW_OUTDATED_DATA=1`) only with explicit user approval when data is stale or unreachable. Run `pnpm run check:submodule` to check freshness without deploying.
