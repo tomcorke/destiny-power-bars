@@ -16,7 +16,7 @@ const EngramList = ({ engrams, overallPower, minPower }: EngramHintsProps) => (
   <div className={STYLES.relevantEngrams}>
     <div className={STYLES.engramsHeader}>Engrams:</div>
     <div className={STYLES.engramsContainer}>
-      {engrams
+      {[...engrams]
         .sort((a, b) => b.power - a.power)
         .map((engram, i) => (
           <div className={STYLES.engram} key={i}>

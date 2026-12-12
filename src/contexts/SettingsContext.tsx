@@ -1,7 +1,10 @@
 import React, { PropsWithChildren, useEffect, useState } from "react";
 import { z } from "zod";
 
-import { SETTINGS_LOCAL_STORAGE_KEY } from "../constants";
+import {
+  DEFAULT_TARGET_GEAR_TIER,
+  SETTINGS_LOCAL_STORAGE_KEY,
+} from "../constants";
 import { debug } from "../services/debug";
 
 const settingsSchema = z.object({
@@ -9,7 +12,9 @@ const settingsSchema = z.object({
   useMultipleExotics: z.boolean().default(true),
   displayEngrams: z.boolean().default(true),
   displayEngramsOnlyWhenRelevant: z.boolean().default(true),
-  displayLegendaryCampaignHints: z.boolean().default(true),
+  targetGearTier: z
+    .union([z.literal(3), z.literal(4), z.literal(5)])
+    .default(DEFAULT_TARGET_GEAR_TIER),
   useDarkerCharacterBackground: z.boolean().default(false),
   displayAccountWidePower: z.boolean().default(true),
   displayOnlyAccountWidePower: z.boolean().default(false),
@@ -17,14 +22,11 @@ const settingsSchema = z.object({
   displayOnlyAbovePowerVendorItems: z.boolean().default(false),
 });
 
-type Settings = z.infer<typeof settingsSchema>;
+export type Settings = z.infer<typeof settingsSchema>;
 
 type SettingsState = {
   settings: Settings;
-  setSetting: <K extends keyof Settings>(
-    key: keyof Settings,
-    value: Settings[K]
-  ) => void;
+  setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
 };
 
 const defaults = settingsSchema.parse({});
@@ -73,10 +75,7 @@ export const SettingsContextProvider = ({
     setSettings(newSettings);
   };
 
-  const setSetting = <K extends keyof Settings>(
-    key: keyof Settings,
-    value: Settings[K]
-  ) => {
+  const setSetting = <K extends keyof Settings>(key: K, value: Settings[K]) => {
     debug("setSetting", key, value);
     setSettingsWithLocalStorage({
       ...settings,

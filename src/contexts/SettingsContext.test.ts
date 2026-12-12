@@ -23,7 +23,7 @@ const expectedDefaults = {
   useMultipleExotics: true,
   displayEngrams: true,
   displayEngramsOnlyWhenRelevant: true,
-  displayLegendaryCampaignHints: true,
+  targetGearTier: 5 as const,
   useDarkerCharacterBackground: false,
   displayAccountWidePower: true,
   displayOnlyAccountWidePower: false,
@@ -96,11 +96,19 @@ describe("settings under React strict mounting", () => {
     }
   );
 
-  it("preserves every saved boolean preference", async () => {
-    const savedSettings = Object.fromEntries(
-      Object.entries(expectedDefaults).map(([key, value]) => [key, !value])
-    );
-    const stored = JSON.stringify(savedSettings);
+  it("preserves every saved preference including targetGearTier and strips retired keys", async () => {
+    const savedSettings = {
+      ...Object.fromEntries(
+        Object.entries(expectedDefaults)
+          .filter(([, value]) => typeof value === "boolean")
+          .map(([key, value]) => [key, !(value as boolean)])
+      ),
+      targetGearTier: 3 as const,
+    };
+    const stored = JSON.stringify({
+      ...savedSettings,
+      displayLegendaryCampaignHints: true,
+    });
     localStorage.setItem(SETTINGS_LOCAL_STORAGE_KEY, stored);
     await renderSettings();
     expect(JSON.parse(container.textContent!)).toEqual(savedSettings);
@@ -111,6 +119,9 @@ describe("settings under React strict mounting", () => {
     { useMultipleExotics: "invalid", displayEngrams: false },
     { itemLockingEnabled: null },
     { displayVendorItems: 0 },
+    { targetGearTier: 2 },
+    { targetGearTier: 6 },
+    { targetGearTier: "4" },
     null,
     [],
     false,

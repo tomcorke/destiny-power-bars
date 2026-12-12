@@ -5,6 +5,8 @@ import classData from "./class";
 import emblem from "./emblem";
 import engrams from "./engrams";
 import { CharacterDataProcessor, GlobalDataProcessor } from "./helpers";
+import itemConstants from "./item-constants";
+import progression from "./progression";
 import redacted from "./redacted";
 import title from "./title";
 import topItems from "./top-items";
@@ -12,6 +14,7 @@ import topItems from "./top-items";
 export const globalProcessors = [
   artifact,
   accountPower,
+  itemConstants,
 ] satisfies GlobalDataProcessor<any>[];
 
 export const characterProcessors = [
@@ -20,6 +23,7 @@ export const characterProcessors = [
   engrams,
   redacted,
   topItems,
+  progression,
   character,
   emblem,
 ] satisfies CharacterDataProcessor<any>[];

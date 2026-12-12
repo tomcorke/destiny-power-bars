@@ -1,10 +1,5 @@
 import React from "react";
 
-import {
-  ITEM_POWER_PINNACLE_CAP,
-  ITEM_POWER_POWERFUL_CAP,
-  ITEM_POWER_SOFT_CAP,
-} from "../../constants";
 import { CharacterDisplayBodyWrapper } from "../CharacterDisplay/CharacterDisplay";
 
 import { PowerHints } from "./PowerHints";

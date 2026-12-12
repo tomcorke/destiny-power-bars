@@ -1,12 +1,15 @@
 import React, { useContext } from "react";
 
 import {
-  ITEM_POWER_SOFT_CAP,
-  LEGENDARY_ACTIVITY_MODIFIER_ICON,
-  LEGENDARY_STORY_ITEM_POWER,
+  ACCOUNT_WIDE_CHARACTER_ID,
+  ITEM_POWER_REWARD_FLOOR,
 } from "../../constants";
 import { CharacterDataContext } from "../../contexts/CharacterDataContext";
 import { SettingsContext } from "../../contexts/SettingsContext";
+import {
+  buildProgressionHints,
+  ProgressionHint,
+} from "../../services/character-data/progression-hints";
 
 import { DropHints } from "./DropHints";
 import { EngramHints } from "./EngramHints";
@@ -33,59 +36,48 @@ export const PowerHints = ({
     return null;
   }
 
+  const isAccountCharacter = characterId === ACCOUNT_WIDE_CHARACTER_ID;
   const { accountPower } = characterData.global;
 
-  const { overallPower, averagePower, minPower } = thisCharacterData.topItems;
-  const {
-    overallPower: unrestrictedOverallPower,
-    averagePower: unrestrictedAveragePower,
-  } = thisCharacterData.unrestricted;
-  let { potentialOverallPower, engrams } = thisCharacterData;
+  const useUnrestricted =
+    Boolean(useUnrestrictedPower) &&
+    thisCharacterData.unrestricted.averagePower >
+      thisCharacterData.topItems.averagePower;
+  const activeSummary = useUnrestricted
+    ? thisCharacterData.unrestricted
+    : thisCharacterData.topItems;
 
-  const powerToUseExact = unrestrictedAveragePower || averagePower;
-  const powerToUse = unrestrictedOverallPower || overallPower;
+  const hintResult = buildProgressionHints({
+    isAccountCard: isAccountCharacter,
+    className: thisCharacterData.className,
+    characterOverallPower: activeSummary.overallPower,
+    characterAveragePower: activeSummary.averagePower,
+    accountOverallPower: accountPower.overallPower,
+    displayAccountWidePower: Boolean(settings.displayAccountWidePower),
+    targetTier: settings.targetGearTier,
+    itemsBySlot: activeSummary.topItemsBySlot,
+    bestTierBySlot: thisCharacterData.progression?.bestTierBySlot,
+  });
 
-  potentialOverallPower = Math.min(
-    accountPower.overallPower,
-    potentialOverallPower || Math.min(ITEM_POWER_SOFT_CAP, powerToUse)
-  );
+  const combinedHints = [
+    hintResult.powerHint,
+    ...hintResult.qualityHints,
+  ].filter((hint): hint is ProgressionHint => Boolean(hint));
 
-  const nextPower =
-    powerToUseExact === powerToUse
-      ? powerToUse + 1
-      : Math.ceil(powerToUseExact);
+  const canGainMultipleExoticsPower =
+    !isAccountCharacter &&
+    thisCharacterData.unrestricted.averagePower >
+      thisCharacterData.topItems.averagePower;
 
-  const powerRequiredToReachNext = (nextPower - powerToUseExact) * 8;
-  const powerRequiredToReachPotential =
-    (potentialOverallPower - powerToUseExact) * 8;
-
-  const legendaryStoryDisplay =
-    settings.displayLegendaryCampaignHints &&
-    minPower < LEGENDARY_STORY_ITEM_POWER ? (
-      <div className={STYLES.legendaryStoryHint}>
-        <img
-          className={STYLES.legendaryIcon}
-          src={LEGENDARY_ACTIVITY_MODIFIER_ICON}
-          alt="Legendary Campaign"
-        />
-        <div>
-          This character can obtain a full set of{" "}
-          <Power>{LEGENDARY_STORY_ITEM_POWER}</Power> power gear by completing
-          the current campaign on Legendary difficulty.
-        </div>
-      </div>
-    ) : null;
+  const engramBaselinePower = settings.displayAccountWidePower
+    ? Math.max(activeSummary.overallPower, accountPower.overallPower)
+    : activeSummary.overallPower;
 
   return (
     <div className={STYLES.hints}>
-      <DropHints
-        powerToUse={powerToUse}
-        potentialOverallPower={potentialOverallPower}
-        powerRequiredToReachNext={powerRequiredToReachNext}
-        powerRequiredToReachPotential={powerRequiredToReachPotential}
-      />
+      <DropHints hints={combinedHints} />
 
-      {unrestrictedAveragePower && unrestrictedAveragePower > averagePower ? (
+      {canGainMultipleExoticsPower ? (
         <label className={STYLES.toggleCheckbox}>
           Include multiple exotics
           <input
@@ -97,12 +89,23 @@ export const PowerHints = ({
         </label>
       ) : null}
 
-      <EngramHints
-        engrams={engrams}
-        overallPower={overallPower}
-        minPower={minPower}
-      />
-      {legendaryStoryDisplay}
+      {!isAccountCharacter ? (
+        <EngramHints
+          engrams={thisCharacterData.engrams}
+          overallPower={engramBaselinePower}
+          minPower={activeSummary.minPower}
+        />
+      ) : null}
+
+      {hintResult.collectionsCatchUp ? (
+        <div className={STYLES.collectionsCatchUpHint}>
+          <div>
+            New drops or <strong>Collections pulls</strong> immediately raise{" "}
+            {hintResult.collectionsCatchUp.laggingSlots.join(", ")} up to{" "}
+            <Power>{ITEM_POWER_REWARD_FLOOR}</Power>.
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

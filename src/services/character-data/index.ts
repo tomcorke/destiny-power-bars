@@ -122,7 +122,7 @@ export type CharacterProcessorContext = ReturnType<
   typeof buildCharacterProcessorContext
 >;
 
-const CHARACTER_DATA_CACHE_VERSION = 1;
+const CHARACTER_DATA_CACHE_VERSION = 2;
 
 export const getCachedCharacterData = async () => {
   debug("getCachedCharacterData");
