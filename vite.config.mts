@@ -23,10 +23,10 @@ export default defineConfig({
       // Raised automatically when coverage improves; never lower these.
       thresholds: {
         autoUpdate: true,
-        lines: 35.23,
-        functions: 34.4,
-        branches: 27.08,
-        statements: 35.48,
+        lines: 38.91,
+        functions: 35.09,
+        branches: 29.27,
+        statements: 39.07,
       },
     },
   },

@@ -111,7 +111,7 @@ const buildAccountPowerHint = ({
   return {
     id: "acct-power",
     kind: "power",
-    title: `${lagLead} Director Ops (A+ grade) toward ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL}.`,
+    title: `${lagLead} Director Ops (A grade or higher) toward ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL}.`,
     details: [detail, toNextDetail],
   };
 };
@@ -135,7 +135,7 @@ const buildLaggingCharPowerHint = ({
     : `Catch up ${names} to raise overall power toward ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL}.`;
   const body = behindAccount
     ? `Drops scale to ${accountOverallPower}${POWER_SYMBOL} Account Power: catch up lagging slots via Ops, misc/legacy drops, or Collections below ${ITEM_POWER_REWARD_FLOOR}${POWER_SYMBOL}. Raising Account Power requires drops above ${accountOverallPower}${POWER_SYMBOL}.`
-    : `Replacing slots below ${characterOverallPower}${POWER_SYMBOL} raises your 8-slot average; Director Ops (A+ grade) push toward ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL}.`;
+    : `Replacing slots below ${characterOverallPower}${POWER_SYMBOL} raises your 8-slot average; Director Ops (A grade or higher) push toward ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL}.`;
   return {
     id: "char-power",
     kind: "power",
@@ -193,12 +193,12 @@ const buildCharacterPowerHint = ({
   }
   const title =
     effectivePower < ITEM_POWER_MISC_CAP
-      ? `Run Director Ops (A+ grade) to push past ${effectivePower}${POWER_SYMBOL} toward ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL}.`
-      : `Earn A+ grade Director Ops drops toward the ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL} cap.`;
+      ? `Run Director Ops (A grade or higher) to push past ${effectivePower}${POWER_SYMBOL} toward ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL}.`
+      : `Earn A grade or higher Director Ops drops toward the ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL} cap.`;
   const detail =
     effectivePower < ITEM_POWER_MISC_CAP
       ? `Director Ops at A grade or higher drop positive upgrades to ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL}; miscellaneous rewards also drop +1 up to ${ITEM_POWER_MISC_CAP}${POWER_SYMBOL}.`
-      : `Higher Ops grades (A+ / S) grant larger upgrades up to the permanent ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL} cap.`;
+      : `Director Ops at A grade or higher grant upgrades up to the permanent ${ITEM_POWER_PINNACLE_CAP}${POWER_SYMBOL} cap (higher grades like A+ / S grant larger bonuses).`;
   return {
     id: "char-power",
     kind: "power",

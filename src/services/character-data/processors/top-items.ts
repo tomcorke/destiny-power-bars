@@ -130,6 +130,42 @@ const findBestUniqueEquippableCombination = (
   return bestCombination;
 };
 
+const calculatePotentialOverallPower = (
+  powerBySlot: PowerBySlot,
+  accountOverallPower: number
+) => {
+  const hasPotential = (slots: PowerBySlot) => {
+    const overallPower = getOverallPower(slots);
+    return Object.values(slots).some(
+      (power) =>
+        power < overallPower ||
+        power < ITEM_POWER_REWARD_FLOOR ||
+        power < accountOverallPower
+    );
+  };
+
+  const potentialPowerBySlot = { ...powerBySlot };
+  let changed = true;
+  while (changed && hasPotential(potentialPowerBySlot)) {
+    changed = false;
+    const tempPower = getOverallPower(potentialPowerBySlot);
+    for (const slot of Object.keys(potentialPowerBySlot)) {
+      const current = potentialPowerBySlot[slot] || 0;
+      const next = Math.max(
+        ITEM_POWER_REWARD_FLOOR,
+        Math.max(tempPower, current),
+        accountOverallPower
+      );
+      if (next > current) {
+        potentialPowerBySlot[slot] = next;
+        changed = true;
+      }
+    }
+  }
+
+  return getOverallPower(potentialPowerBySlot);
+};
+
 export default createCharacterDataProcessor((context) => {
   const {
     global,
@@ -204,31 +240,10 @@ export default createCharacterDataProcessor((context) => {
 
   // Calculate the potential power that this character could reach
   // if they continually infused items in each slot up to their average
-
-  const powerBySlot = getPowerBySlot(unrestrictedItemsBySlot);
-  const hasPotential = (powerBySlot: PowerBySlot) => {
-    const overallPower = getOverallPower(powerBySlot);
-    return Object.values(powerBySlot).some(
-      (power) => power < overallPower || power < ITEM_POWER_REWARD_FLOOR
-    );
-  };
-
-  // Keep iterating until we have no more potential power to gain
-  const potentialPowerBySlot = { ...powerBySlot };
-  let iterations = 0;
-  while (iterations < 16 && hasPotential(potentialPowerBySlot)) {
-    iterations += 1;
-    const tempPower = getOverallPower(potentialPowerBySlot);
-    Object.keys(potentialPowerBySlot).forEach((slot) => {
-      potentialPowerBySlot[slot] = Math.max(
-        ITEM_POWER_REWARD_FLOOR,
-        Math.max(tempPower, potentialPowerBySlot[slot] || 0),
-        global.accountPower.overallPower
-      );
-    });
-  }
-
-  const potentialOverallPower = getOverallPower(potentialPowerBySlot);
+  const potentialOverallPower = calculatePotentialOverallPower(
+    getPowerBySlot(unrestrictedItemsBySlot),
+    global.accountPower.overallPower
+  );
 
   return {
     topItems: {

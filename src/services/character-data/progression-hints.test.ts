@@ -108,7 +108,9 @@ describe("buildProgressionHints gear quality & cap rules", () => {
       bestTierBySlot,
     });
     expect(accountRes.qualityHints[0]?.kind).toBe("infuse");
-    expect(accountRes.qualityHints[0]?.title).toContain("Mistral Lift");
+    expect(accountRes.qualityHints[0]?.title).toContain(
+      "Infuse Power Weapon (404✧) into Vault T5 Mistral Lift"
+    );
 
     const hunterDeduped = buildProgressionHints({
       isAccountCard: false,
@@ -151,5 +153,41 @@ describe("buildProgressionHints gear quality & cap rules", () => {
     });
     expect(result.powerHint).toBeUndefined();
     expect(result.qualityHints[0]?.title).toContain("Leg Armor (T3)");
+  });
+});
+
+describe("buildProgressionHints Update 9.7.0 wording", () => {
+  it("uses A grade or higher consistently in 300-549 headlines across Account and Class cards", () => {
+    const slots350 = Object.fromEntries(
+      ORDERED_ITEM_SLOTS.map((s) => [s, 350])
+    );
+    const slots450 = Object.fromEntries(
+      ORDERED_ITEM_SLOTS.map((s) => [s, 450])
+    );
+
+    const acct350 = buildProgressionHints({
+      isAccountCard: true,
+      characterOverallPower: 350,
+      characterAveragePower: 350,
+      accountOverallPower: 350,
+      displayAccountWidePower: true,
+      targetTier: 5,
+      itemsBySlot: makeSlotMap(slots350),
+    });
+    const class450 = buildProgressionHints({
+      isAccountCard: false,
+      className: "titan",
+      characterOverallPower: 450,
+      characterAveragePower: 450,
+      accountOverallPower: 450,
+      displayAccountWidePower: true,
+      targetTier: 5,
+      itemsBySlot: makeSlotMap(slots450),
+    });
+
+    expect(acct350.powerHint?.title).toContain("A grade or higher");
+    expect(acct350.powerHint?.title).not.toContain("A+ grade");
+    expect(class450.powerHint?.title).toContain("A grade or higher");
+    expect(class450.powerHint?.title).not.toContain("A+ grade");
   });
 });

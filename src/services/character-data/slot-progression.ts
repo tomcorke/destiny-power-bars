@@ -107,6 +107,7 @@ export const classifySlotProgression = ({
     !item.isExotic &&
       bestTierItem &&
       bestTierItem.gearTier > item.gearTier &&
+      bestTierItem.power < power &&
       bestTierItem.itemInstanceId !== item.itemInstanceId
   );
   const needsInvestment = getInvestmentLabel(item);

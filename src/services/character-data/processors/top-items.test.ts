@@ -118,4 +118,31 @@ describe("Lodash-backed power aggregation", () => {
     expect(data.topItems.overallPower).toBe(342);
     expect(data.potentialOverallPower).toBe(409);
   });
+
+  it("converges full potential power beyond 16 iterations (one 550 and seven 300 slots)", () => {
+    const context = createContext();
+    for (const id of Object.keys(context.itemInstances)) {
+      context.itemInstances[id] = {
+        ...context.itemInstances[id]!,
+        primaryStat: { value: id === "0" ? 550 : 300 } as never,
+      };
+    }
+    context.global = { accountPower: { overallPower: 331 } } as never;
+    const { data } = topItems(context);
+    expect(data.potentialOverallPower).toBe(543);
+  });
+
+  it("raises even 390 slots up to higher 409 Account Power", () => {
+    const context = createContext();
+    for (const id of Object.keys(context.itemInstances)) {
+      context.itemInstances[id] = {
+        ...context.itemInstances[id]!,
+        primaryStat: { value: 390 } as never,
+      };
+    }
+    context.global = { accountPower: { overallPower: 409 } } as never;
+    const { data } = topItems(context);
+    expect(data.topItems.overallPower).toBe(390);
+    expect(data.potentialOverallPower).toBe(409);
+  });
 });

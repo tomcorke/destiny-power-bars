@@ -108,6 +108,27 @@ describe("classifySlotProgression", () => {
     expect(exoticResult.badge).toEqual({ text: "Exo", kind: "ok" });
   });
 
+  it("does not recommend infusion when higher-tier alternative has equal or higher power", () => {
+    const result = classifySlotProgression({
+      item: makeItem({ power: 410, gearTier: 3 }),
+      bestTierItem: {
+        itemInstanceId: "vault-t5-equal",
+        name: "Techsec Vest",
+        power: 410,
+        gearTier: 5,
+        location: 2,
+        isEquipped: false,
+        isMasterwork: true,
+        isExotic: false,
+        isHolofoil: false,
+      },
+      overallPower: 410,
+      targetTier: 5,
+    });
+    expect(result.infusionReady).toBe(false);
+    expect(result.badge).toEqual({ text: "T3", kind: "ok" });
+  });
+
   it("combines power lag with tier deficit when both lag behind target", () => {
     const result = classifySlotProgression({
       item: makeItem({ power: 398, gearTier: 3 }),

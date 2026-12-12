@@ -38,7 +38,6 @@ export const PowerHints = ({
 
   const isAccountCharacter = characterId === ACCOUNT_WIDE_CHARACTER_ID;
   const { accountPower } = characterData.global;
-  const { minPower } = thisCharacterData.topItems;
 
   const useUnrestricted =
     Boolean(useUnrestrictedPower) &&
@@ -94,7 +93,7 @@ export const PowerHints = ({
         <EngramHints
           engrams={thisCharacterData.engrams}
           overallPower={engramBaselinePower}
-          minPower={minPower}
+          minPower={activeSummary.minPower}
         />
       ) : null}
 

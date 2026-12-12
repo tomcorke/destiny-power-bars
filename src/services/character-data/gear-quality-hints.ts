@@ -51,9 +51,9 @@ export const buildQualityHints = ({
       id: "quality-infuse",
       kind: "infuse",
       shared: !isAccountCard && firstInfuse.isWeapon,
-      title: `Infuse ${loc} T${firstInfuse.bestTierItem.gearTier} into ${firstInfuse.label} (${firstInfuse.bestTierItem.name}).`,
+      title: `Infuse ${firstInfuse.label} (${firstInfuse.power}${POWER_SYMBOL}) into ${loc} T${firstInfuse.bestTierItem.gearTier} ${firstInfuse.bestTierItem.name}.`,
       details: [
-        `You already own a Tier ${firstInfuse.bestTierItem.gearTier} item (${firstInfuse.bestTierItem.power}${POWER_SYMBOL}) in your ${loc}; infuse your ${firstInfuse.power}${POWER_SYMBOL} piece into it.`,
+        `You own a Tier ${firstInfuse.bestTierItem.gearTier} ${firstInfuse.bestTierItem.name} (${firstInfuse.bestTierItem.power}${POWER_SYMBOL}) in your ${loc}; infuse your ${firstInfuse.item.name} (${firstInfuse.power}${POWER_SYMBOL}) into it to keep the Power and gain Tier headroom.`,
       ],
     });
   }

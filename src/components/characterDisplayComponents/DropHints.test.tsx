@@ -28,7 +28,7 @@ describe("DropHints", () => {
               id: "quality-infuse",
               kind: "infuse",
               shared: true,
-              title: "Infuse Vault T5 into Power Weapon (Mistral Lift).",
+              title: "Infuse Power Weapon (404✧) into Vault T5 Mistral Lift.",
               details: ["Own T5 piece at 398✧ in Vault."],
             },
           ]}
@@ -38,7 +38,7 @@ describe("DropHints", () => {
 
     expect(container.textContent).toContain("Shared");
     expect(container.textContent).toContain(
-      "Infuse Vault T5 into Power Weapon (Mistral Lift)."
+      "Infuse Power Weapon (404✧) into Vault T5 Mistral Lift."
     );
     expect(container.textContent).toContain("Own T5 piece at 398✧ in Vault.");
   });
