@@ -3,6 +3,7 @@ import React, { useContext } from "react";
 import { ITEM_POWER_POWERFUL_CAP, ORDERED_ITEM_SLOTS } from "../../constants";
 import { CharacterDataContext } from "../../contexts/CharacterDataContext";
 import { SettingsContext } from "../../contexts/SettingsContext";
+import { classifySlotProgression } from "../../services/character-data/slot-progression";
 import { PowerBySlot } from "../../types";
 
 import { PowerBar } from "./PowerBar";
@@ -29,6 +30,34 @@ type PowerBarsProps = {
   useUnrestrictedPower?: boolean;
 };
 
+const getPowerDisplayBounds = ({
+  powerBySlot,
+  accountPowerBySlot,
+  displayAccountWidePower,
+}: {
+  powerBySlot: PowerBySlot;
+  accountPowerBySlot: Record<string, number>;
+  displayAccountWidePower: boolean;
+}) => {
+  const minItemPower = Math.min(...Object.values(powerBySlot));
+  const minPowerToDisplay =
+    minItemPower > ITEM_POWER_POWERFUL_CAP
+      ? ITEM_POWER_POWERFUL_CAP - 10
+      : Math.max(Math.floor(minItemPower / 50) * 50 - 50, 0);
+
+  const valuesToConsider = Object.values(powerBySlot);
+  if (displayAccountWidePower) {
+    valuesToConsider.push(...Object.values(accountPowerBySlot));
+  }
+  const maxItemPower = Math.max(...valuesToConsider);
+  const maxItemPowerGrouping =
+    ITEM_POWER_POWERFUL_CAP - maxItemPower < 50 ? 10 : 50;
+  const maxPowerToDisplay =
+    Math.ceil(maxItemPower / maxItemPowerGrouping) * maxItemPowerGrouping;
+
+  return { minPowerToDisplay, maxPowerToDisplay };
+};
+
 export const PowerBars = ({
   characterId,
   useUnrestrictedPower,
@@ -42,48 +71,28 @@ export const PowerBars = ({
     return null;
   }
 
-  const overallPower = thisCharacterData.topItems.overallPower;
-
-  const itemsBySlot =
-    useUnrestrictedPower &&
+  const useUnrestricted =
+    Boolean(useUnrestrictedPower) &&
     thisCharacterData.unrestricted.averagePower >
-      thisCharacterData.topItems.averagePower
-      ? thisCharacterData.unrestricted.topItemsBySlot
-      : thisCharacterData.topItems.topItemsBySlot;
+      thisCharacterData.topItems.averagePower;
+  const activeSummary = useUnrestricted
+    ? thisCharacterData.unrestricted
+    : thisCharacterData.topItems;
+
+  const overallPower = activeSummary.overallPower;
+  const itemsBySlot = activeSummary.topItemsBySlot;
 
   // Get power by slot, using overall power if slot data does not exist
   const powerBySlot = ORDERED_ITEM_SLOTS.reduce((slots, slotName) => {
     const item = itemsBySlot?.[slotName];
-    let power = item?.power;
-    if (!power) {
-      power = overallPower;
-    }
-
-    return {
-      ...slots,
-      [slotName]: power,
-    };
+    return { ...slots, [slotName]: item?.power || overallPower };
   }, {} as PowerBySlot);
 
-  // Round to 50s
-  const minItemPower = Math.min(...Object.values(powerBySlot));
-  let minPowerToDisplay = Math.max(Math.floor(minItemPower / 50) * 50 - 50, 0);
-  // If within 20 of pinnacle cap, use higher minimum value
-  if (minItemPower > ITEM_POWER_POWERFUL_CAP) {
-    minPowerToDisplay = ITEM_POWER_POWERFUL_CAP - 10;
-  }
-
-  const valuesToConsiderForMaxPower = Object.values(powerBySlot);
-  if (settings.displayAccountWidePower) {
-    valuesToConsiderForMaxPower.push(
-      ...Object.values(characterData.global.accountPowerBySlot)
-    );
-  }
-  const maxItemPower = Math.max(...valuesToConsiderForMaxPower);
-  const maxItemPowerGrouping =
-    ITEM_POWER_POWERFUL_CAP - maxItemPower < 50 ? 10 : 50;
-  const maxPowerToDisplay =
-    Math.ceil(maxItemPower / maxItemPowerGrouping) * maxItemPowerGrouping;
+  const { minPowerToDisplay, maxPowerToDisplay } = getPowerDisplayBounds({
+    powerBySlot,
+    accountPowerBySlot: characterData.global.accountPowerBySlot,
+    displayAccountWidePower: Boolean(settings.displayAccountWidePower),
+  });
 
   const range = maxPowerToDisplay - minPowerToDisplay;
   const perc =
@@ -105,6 +114,14 @@ export const PowerBars = ({
 
           const accountPowerForSlot =
             characterData.global.accountPowerBySlot[slotName];
+          const bestTierItem =
+            thisCharacterData.progression?.bestTierBySlot?.[slotName];
+          const slotProgression = classifySlotProgression({
+            item: bestItem,
+            bestTierItem,
+            overallPower,
+            targetTier: settings.targetGearTier,
+          });
 
           return (
             <PowerBar
@@ -119,6 +136,10 @@ export const PowerBars = ({
               }
               icon={bestItem.icon}
               iconWatermark={bestItem.watermark}
+              gearTier={bestItem.gearTier}
+              isExotic={bestItem.isExotic}
+              isHolofoil={bestItem.isHolofoil}
+              isFeatured={bestItem.isFeatured}
               isMasterworked={bestItem.isMasterwork}
               isCrafted={bestItem.isCrafted}
               isEnhanced={bestItem.isEnhanced}
@@ -128,6 +149,8 @@ export const PowerBars = ({
               location={bestItem.location}
               isEquipped={bestItem.isEquipped}
               accountMaxValue={accountPowerForSlot}
+              badge={slotProgression.badge}
+              itemConstants={characterData.global.itemConstants}
             />
           );
         })}

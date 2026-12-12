@@ -1,0 +1,40 @@
+.targetTierToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0.75em;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 5px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+}
+
+.label {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 11px;
+  margin-right: 2px;
+  user-select: none;
+}
+
+.option {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--tier-color, #fff);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+
+  &.active {
+    background: rgba(62, 199, 194, 0.22);
+    border-color: #3ec7c2;
+  }
+}

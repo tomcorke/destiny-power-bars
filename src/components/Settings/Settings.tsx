@@ -1,14 +1,19 @@
 import classnames from "classnames";
 import React, { useContext, useState } from "react";
 
-import { SettingsContext } from "../../contexts/SettingsContext";
+import {
+  Settings as AppSettings,
+  SettingsContext,
+} from "../../contexts/SettingsContext";
 
 import STYLES from "./Settings.module.scss";
 
-type SettingKey = keyof React.ContextType<typeof SettingsContext>["settings"];
+type BooleanSettingKey = {
+  [K in keyof AppSettings]: AppSettings[K] extends boolean ? K : never;
+}[keyof AppSettings];
 
 const BOOLEAN_SETTINGS: {
-  key: SettingKey;
+  key: BooleanSettingKey;
   label: string;
   description: string;
 }[] = [
@@ -33,11 +38,6 @@ const BOOLEAN_SETTINGS: {
     key: "displayEngramsOnlyWhenRelevant",
     label: "Display engrams only when relevant",
     description: `When enabled, engrams will not be displayed unless at least one engram is above your minumum item power level for the character.`,
-  },
-  {
-    key: "displayLegendaryCampaignHints",
-    label: "Display legendary campaign hints",
-    description: `Display hint for characters below the power level offered by completion of the legendary campaign.`,
   },
   {
     key: "useDarkerCharacterBackground",
@@ -71,7 +71,7 @@ export const Settings = () => {
   const { settings, setSetting } = useContext(SettingsContext);
 
   const createBooleanSetting = (
-    key: SettingKey,
+    key: BooleanSettingKey,
     label?: string,
     description?: string
   ) => {

@@ -19,14 +19,20 @@ import {
 } from "idb-keyval";
 
 import { BungieSystemDisabledError, bungieAuthedFetch } from "./bungie-fetch";
+import {
+  DestinyIconDefinition,
+  DestinyInventoryItemConstantsDefinition,
+} from "./character-data/processors/item-constants";
 import { debug } from "./debug";
 import eventEmitter, { EVENTS } from "./events";
 import { shuffleInPlace } from "./utils";
 
+export type { DestinyIconDefinition, DestinyInventoryItemConstantsDefinition };
 export { BungieSystemDisabledError, bungieAuthedFetch };
 
 const MANIFEST_VERSION_KEY = "MANIFEST_VERSION";
 const MANIFEST_IDB_KEY = "MANIFEST_DATA";
+
 export interface ManifestData {
   [key: string]: any | undefined;
   DestinyInventoryItemDefinition: {
@@ -47,6 +53,12 @@ export interface ManifestData {
   DestinyLocationDefinition: {
     [key: string]: DestinyLocationDefinition | undefined;
   };
+  DestinyInventoryItemConstantsDefinition?: {
+    [key: string]: DestinyInventoryItemConstantsDefinition | undefined;
+  };
+  DestinyIconDefinition?: {
+    [key: string]: DestinyIconDefinition | undefined;
+  };
 }
 const manifestPropertyList = [
   "DestinyInventoryItemDefinition",
@@ -55,6 +67,8 @@ const manifestPropertyList = [
   "DestinyItemCategoryDefinition",
   "DestinyDestinationDefinition",
   "DestinyLocationDefinition",
+  "DestinyInventoryItemConstantsDefinition",
+  "DestinyIconDefinition",
 ];
 
 let getCachedManifestDataPromise: Promise<ManifestData | undefined> | undefined;
@@ -133,9 +147,12 @@ const getRemoteManifestData = async (manifest: DestinyManifest) => {
     manifest.jsonWorldComponentContentPaths[language] ||
     manifest.jsonWorldComponentContentPaths.en;
   const manifestDataArray = await Promise.all(
-    manifestPropertyList.map((prop) =>
-      fetchWithCacheBustFallback(`https://www.bungie.net${manifestUrls![prop]}`)
-    )
+    manifestPropertyList.map((prop) => {
+      const propPath = manifestUrls?.[prop];
+      return propPath
+        ? fetchWithCacheBustFallback(`https://www.bungie.net${propPath}`)
+        : Promise.resolve({});
+    })
   );
   const manifestData: ManifestData = manifestPropertyList.reduce(
     (acc, prop, i) => ({ ...acc, [prop]: manifestDataArray[i] }),

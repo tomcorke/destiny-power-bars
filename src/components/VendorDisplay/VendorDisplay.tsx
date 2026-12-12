@@ -6,6 +6,7 @@ import { CharacterDataContext } from "../../contexts/CharacterDataContext";
 import { SettingsContext } from "../../contexts/SettingsContext";
 import { VendorDataContext } from "../../contexts/VendorDataContext";
 import { isNotNull } from "../../services/utils";
+import { hasRelevantVendorPower } from "../../services/vendor-data";
 import { Power } from "../characterDisplayComponents/Power";
 
 import STYLES from "./VendorDisplay.module.scss";
@@ -114,7 +115,7 @@ const VendorDisplay = ({ characterId }: VendorDisplayProps) => {
       .map((sale) => {
         const { power, slotName } = sale;
 
-        const hasRelevantPower = power >= 1900;
+        const hasRelevantPower = hasRelevantVendorPower(power);
         const noFailures = sale.failureIndexes.length === 0;
 
         const currentSlotPower = slotName

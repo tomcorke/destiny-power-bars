@@ -9,7 +9,7 @@ import {
   getVendors,
 } from "bungie-api-ts/destiny2";
 
-import { ITEM_BUCKET_SLOTS } from "../../constants";
+import { ITEM_BUCKET_SLOTS, ITEM_POWER_FLOOR } from "../../constants";
 import { bungieAuthedFetch, getManifest, ManifestData } from "../bungie-api";
 import { debug } from "../debug";
 import { isNotNull, shuffleInPlace } from "../utils";
@@ -79,6 +79,9 @@ export const substituteStringVariables = (
   }
   return name;
 };
+
+export const hasRelevantVendorPower = (power: number) =>
+  power >= ITEM_POWER_FLOOR;
 
 export const getVendorData = async (
   membershipType: number,

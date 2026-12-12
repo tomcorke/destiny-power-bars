@@ -194,15 +194,13 @@ const CharacterDisplay = ({
           characterId={characterId}
           useUnrestrictedPower={useUnrestrictedPower}
         />
-        {isAccountCharacter ? null : (
-          <PowerHints
-            characterId={characterId}
-            useUnrestrictedPower={useUnrestrictedPower}
-            onChangeUseUnrestrictedPower={(newValue) =>
-              setUseUnrestrictedPower(newValue)
-            }
-          />
-        )}
+        <PowerHints
+          characterId={characterId}
+          useUnrestrictedPower={useUnrestrictedPower}
+          onChangeUseUnrestrictedPower={(newValue) =>
+            setUseUnrestrictedPower(newValue)
+          }
+        />
         <VendorDisplay characterId={characterId} />
       </div>
 

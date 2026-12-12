@@ -6,7 +6,7 @@ import sumBy from "lodash/sumBy";
 
 import {
   ACCOUNT_WIDE_CHARACTER_ID,
-  ITEM_POWER_SOFT_CAP,
+  ITEM_POWER_REWARD_FLOOR,
   ITEM_SLOT_BUCKETS,
 } from "../../../constants";
 import {
@@ -209,17 +209,19 @@ export default createCharacterDataProcessor((context) => {
   const hasPotential = (powerBySlot: PowerBySlot) => {
     const overallPower = getOverallPower(powerBySlot);
     return Object.values(powerBySlot).some(
-      (power) => power < overallPower || power < ITEM_POWER_SOFT_CAP
+      (power) => power < overallPower || power < ITEM_POWER_REWARD_FLOOR
     );
   };
 
   // Keep iterating until we have no more potential power to gain
   const potentialPowerBySlot = { ...powerBySlot };
-  while (hasPotential(potentialPowerBySlot)) {
+  let iterations = 0;
+  while (iterations < 16 && hasPotential(potentialPowerBySlot)) {
+    iterations += 1;
     const tempPower = getOverallPower(potentialPowerBySlot);
     Object.keys(potentialPowerBySlot).forEach((slot) => {
       potentialPowerBySlot[slot] = Math.max(
-        ITEM_POWER_SOFT_CAP,
+        ITEM_POWER_REWARD_FLOOR,
         Math.max(tempPower, potentialPowerBySlot[slot] || 0),
         global.accountPower.overallPower
       );

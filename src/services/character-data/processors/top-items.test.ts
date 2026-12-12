@@ -90,4 +90,32 @@ describe("Lodash-backed power aggregation", () => {
     const { data } = topItems(context);
     expect(data.unrestricted.topItemsBySlot.kinetic?.itemInstanceId).toBe("8");
   });
+
+  it("raises potential power to the 300 reward floor when all slots are even below 300", () => {
+    const context = createContext();
+    for (const id of Object.keys(context.itemInstances)) {
+      context.itemInstances[id] = {
+        ...context.itemInstances[id]!,
+        primaryStat: { value: 250 } as never,
+      };
+    }
+    context.global = { accountPower: { overallPower: 250 } } as never;
+    const { data } = topItems(context);
+    expect(data.topItems.overallPower).toBe(250);
+    expect(data.potentialOverallPower).toBe(300);
+  });
+
+  it("reaches higher account power on a lagging character", () => {
+    const context = createContext();
+    for (const id of Object.keys(context.itemInstances)) {
+      context.itemInstances[id] = {
+        ...context.itemInstances[id]!,
+        primaryStat: { value: id === "7" ? 10 : 390 } as never,
+      };
+    }
+    context.global = { accountPower: { overallPower: 409 } } as never;
+    const { data } = topItems(context);
+    expect(data.topItems.overallPower).toBe(342);
+    expect(data.potentialOverallPower).toBe(409);
+  });
 });

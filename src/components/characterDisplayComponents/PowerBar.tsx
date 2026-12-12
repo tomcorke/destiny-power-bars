@@ -2,9 +2,16 @@ import { ItemLocation } from "bungie-api-ts/destiny2";
 import classnames from "classnames";
 import React, { useContext } from "react";
 
+import { GEAR_TIER_COLORS } from "../../constants";
 import { SettingsContext } from "../../contexts/SettingsContext";
+import { ItemOverlayConstants } from "../../services/character-data/processors/item-constants";
+import {
+  SlotBadge,
+  SlotBadgeKind,
+} from "../../services/character-data/slot-progression";
 
 import STYLES from "./PowerBar.module.scss";
+import { PowerBarIcon } from "./PowerBarIcon";
 
 interface BarProps {
   min: number;
@@ -14,6 +21,10 @@ interface BarProps {
   label: string;
   icon?: string;
   iconWatermark?: string;
+  gearTier?: number;
+  isExotic?: boolean;
+  isHolofoil?: boolean;
+  isFeatured?: boolean;
   isMasterworked?: boolean;
   isCrafted?: boolean;
   isEnhanced?: boolean;
@@ -23,7 +34,16 @@ interface BarProps {
   location?: ItemLocation;
   isEquipped?: boolean;
   accountMaxValue?: number;
+  badge?: SlotBadge;
+  itemConstants?: ItemOverlayConstants;
 }
+
+const BADGE_CLASS_MAP: Record<SlotBadgeKind, string | undefined> = {
+  lag: STYLES.badgeLag,
+  infuse: STYLES.badgeInfuse,
+  upgd: STYLES.badgeUpgrade,
+  ok: STYLES.badgeOk,
+};
 
 const getLocationLabel = (location?: ItemLocation, isEquipped?: boolean) => {
   switch (location) {
@@ -45,59 +65,6 @@ const getLocationLabel = (location?: ItemLocation, isEquipped?: boolean) => {
   }
 };
 
-const ItemIcon = ({
-  icon,
-  iconWatermark,
-  isMasterworked,
-  isCrafted,
-  isEnhanced,
-  hasDeepsightResonance,
-  location,
-  title,
-  alt,
-}: Pick<
-  BarProps,
-  | "icon"
-  | "iconWatermark"
-  | "isMasterworked"
-  | "isCrafted"
-  | "isEnhanced"
-  | "hasDeepsightResonance"
-  | "location"
-> & { title: string; alt: string }) => (
-  <div className={STYLES.iconWrapper} title={title}>
-    {icon ? (
-      <img
-        className={STYLES.icon}
-        src={`https://www.bungie.net${icon}`}
-        alt={alt}
-      />
-    ) : null}
-    {iconWatermark ? (
-      <div
-        className={STYLES.watermark}
-        style={{
-          backgroundImage: `url('https://www.bungie.net${iconWatermark}')`,
-        }}
-      />
-    ) : null}
-    {icon && location === 2 /*ItemLocation.Vault*/ ? (
-      <div className={STYLES.vaultOverlay} />
-    ) : null}
-    {icon && location === 4 /*ItemLocation.Postmaster*/ ? (
-      <div className={STYLES.postmasterOverlay} />
-    ) : null}
-    {icon && isMasterworked ? (
-      <div className={STYLES.masterworkOverlay} />
-    ) : null}
-    {icon && isCrafted ? <div className={STYLES.craftedOverlay} /> : null}
-    {icon && isEnhanced ? <div className={STYLES.enhancedOverlay} /> : null}
-    {icon && hasDeepsightResonance ? (
-      <div className={STYLES.deepsightOverlay} />
-    ) : null}
-  </div>
-);
-
 export const PowerBar = ({
   min,
   max,
@@ -106,6 +73,10 @@ export const PowerBar = ({
   label,
   icon,
   iconWatermark,
+  gearTier,
+  isExotic,
+  isHolofoil,
+  isFeatured,
   isMasterworked,
   isCrafted,
   isEnhanced,
@@ -115,14 +86,14 @@ export const PowerBar = ({
   location,
   isEquipped,
   accountMaxValue,
+  badge,
+  itemConstants,
 }: BarProps) => {
   const { settings } = useContext(SettingsContext);
 
   const range = max - min;
   const perc = Math.floor(((value - min) / range) * 1000) / 10;
   const avgPerc = Math.floor(((avgValue - min) / range) * 1000) / 10;
-  // const plusTwoPerc = Math.floor(((avgValue + 2 - min) / range) * 1000) / 10
-  // const plusFivePerc = Math.floor(((avgValue + 5 - min) / range) * 1000) / 10
 
   const accountPerc =
     Math.floor((((accountMaxValue || 0) - min) / range) * 1000) / 10;
@@ -130,9 +101,15 @@ export const PowerBar = ({
   const fullLabelText = `${value} ${label}`;
 
   const locationLabel = getLocationLabel(location, isEquipped);
-  const specificItemLabel = `${itemName}${
-    locationLabel ? ` (${locationLabel})` : ""
-  }`;
+  const specificItemLabel = itemName
+    ? `${itemName}${locationLabel ? ` (${locationLabel})` : ""}`
+    : label;
+
+  const badgeStyle =
+    badge?.kind === "ok" && !isExotic && gearTier && gearTier > 0
+      ? { color: GEAR_TIER_COLORS[gearTier] }
+      : undefined;
+
   const fullLabel = (
     <span className={STYLES.label}>
       <span
@@ -143,22 +120,28 @@ export const PowerBar = ({
       >
         {value}
       </span>
-      <span className={STYLES.slotName}>
-        <span className={STYLES.generalLabel}>{itemType}</span>
+      <span className={STYLES.slotName} title={specificItemLabel}>
+        <span className={STYLES.generalLabel}>{itemType || label}</span>
         <span className={STYLES.specificLabel}>{specificItemLabel}</span>
       </span>
     </span>
   );
+
   return (
     <div className={STYLES.barWrapper}>
-      <ItemIcon
+      <PowerBarIcon
         icon={icon}
         iconWatermark={iconWatermark}
+        gearTier={gearTier}
+        isExotic={isExotic}
+        isHolofoil={isHolofoil}
+        isFeatured={isFeatured}
         isMasterworked={isMasterworked}
         isCrafted={isCrafted}
         isEnhanced={isEnhanced}
         hasDeepsightResonance={hasDeepsightResonance}
         location={location}
+        itemConstants={itemConstants}
         title={specificItemLabel}
         alt={fullLabelText}
       />
@@ -169,10 +152,19 @@ export const PowerBar = ({
             style={{ width: `${accountPerc}%` }}
           />
         ) : null}
-        <div className={STYLES.filledBar} style={{ width: `${perc}%` }}>
-          {fullLabel}
-        </div>
+        <div className={STYLES.filledBar} style={{ width: `${perc}%` }} />
         <div className={STYLES.barLine} style={{ left: `${avgPerc}%` }} />
+        <div className={STYLES.barForeground}>
+          {fullLabel}
+          {badge ? (
+            <span
+              className={classnames(STYLES.badge, BADGE_CLASS_MAP[badge.kind])}
+              style={badgeStyle}
+            >
+              {badge.text}
+            </span>
+          ) : null}
+        </div>
       </div>
     </div>
   );

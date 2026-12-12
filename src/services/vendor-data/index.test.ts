@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ManifestData } from "../bungie-api";
 
 import {
+  hasRelevantVendorPower,
   joinSalesToDefinitionsAndInstances,
   substituteStringVariables,
 } from ".";
@@ -63,5 +64,13 @@ describe("joinSalesToDefinitionsAndInstances", () => {
         {}
       )
     ).toEqual([]);
+  });
+});
+
+describe("hasRelevantVendorPower", () => {
+  it("accepts items at or above the 10-550 floor and rejects zero power", () => {
+    expect(hasRelevantVendorPower(350)).toBe(true);
+    expect(hasRelevantVendorPower(10)).toBe(true);
+    expect(hasRelevantVendorPower(0)).toBe(false);
   });
 });
