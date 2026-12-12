@@ -11,7 +11,7 @@ export default defineConfig({
   envDir: "./",
   test: {
     environment: "jsdom",
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.{ts,mjs}"],
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],

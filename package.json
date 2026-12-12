@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "deploy": "pnpm vite:build && gh-pages -d dist",
+    "check:submodule": "node scripts/check-submodule.mjs",
+    "deploy": "node scripts/deploy.mjs",
     "prettier": "prettier --check \"src/**/*.{ts,tsx}\"",
     "prettier:fix": "prettier --write \"src/**/*.{ts,tsx}\"",
     "eslint": "eslint \"src/**/*.{ts,tsx}\"",
